@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Preço Ideal - Vendas Online</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-calculator"></i> Calculadora de Preço Ideal</h1>
+                <p>Calcule o preço perfeito para suas vendas online considerando custos e taxas</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Tabs Navigation -->
+            <div class="tabs-container">
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="plataformas">
+                        <i class="fas fa-store"></i> Cálculo por Plataformas
+                    </button>
+                    <button class="tab-button" data-tab="venda">
+                        <i class="fas fa-calculator"></i> Fórmula de Venda
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content: Plataformas -->
+            <div class="tab-content active" id="plataformas-tab">
+            <!-- Form Section -->
+            <div class="form-section">
+                <div class="card">
+                    <h2><i class="fas fa-edit"></i> Dados do Produto</h2>
+                    
+                    <form id="calculator-form">
+                        <!-- Custos Básicos -->
+                        <div class="form-group">
+                            <h3><i class="fas fa-box"></i> Custos</h3>
+                            
+                            <div class="input-group">
+                                <label for="product_cost">
+                                    <i class="fas fa-tag"></i> Custo do Produto *
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="currency">R$</span>
+                                    <input type="number" id="product_cost" name="product_cost" step="0.01" min="0" required>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="shipping_cost">
+                                    <i class="fas fa-shipping-fast"></i> Frete (vendedor)
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="currency">R$</span>
+                                    <input type="number" id="shipping_cost" name="shipping_cost" step="0.01" min="0" value="0">
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="other_costs">
+                                    <i class="fas fa-plus-circle"></i> Outros Custos
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="currency">R$</span>
+                                    <input type="number" id="other_costs" name="other_costs" step="0.01" min="0" value="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Plataforma e Taxas -->
+                        <div class="form-group">
+                            <h3><i class="fas fa-store"></i> Plataforma e Taxas</h3>
+                            
+                            <div class="input-group">
+                                <label for="platform">
+                                    <i class="fas fa-globe"></i> Plataforma
+                                </label>
+                                <select id="platform" name="platform">
+                                    <option value="">Selecione uma plataforma</option>
+                                    {% for name, profile in platforms.items() %}
+                                    <option value="{{ name }}" data-percent="{{ profile.percent_fee_over_price * 100 }}" data-fixed="{{ profile.fixed_fee }}">
+                                        {{ name.replace('_', ' ').title() }} ({{ "%.1f"|format(profile.percent_fee_over_price * 100) }}%)
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="percent_fee">
+                                    <i class="fas fa-percentage"></i> Taxa Percentual
+                                </label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="percent_fee" name="percent_fee" step="0.1" min="0" max="100">
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="fixed_fee">
+                                    <i class="fas fa-coins"></i> Taxa Fixa
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="currency">R$</span>
+                                    <input type="number" id="fixed_fee" name="fixed_fee" step="0.01" min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Margem e Configurações -->
+                        <div class="form-group">
+                            <h3><i class="fas fa-chart-line"></i> Margem e Configurações</h3>
+                            
+                            <div class="input-group">
+                                <label for="desired_margin">
+                                    <i class="fas fa-target"></i> Margem Desejada
+                                </label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="desired_margin" name="desired_margin" step="0.1" min="0" max="100" value="10">
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="margin_on">
+                                    <i class="fas fa-balance-scale"></i> Margem Sobre
+                                </label>
+                                <select id="margin_on" name="margin_on">
+                                    <option value="price">Preço de Venda</option>
+                                    <option value="cost">Custo do Produto</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="discount">
+                                    <i class="fas fa-tags"></i> Desconto/Promoção
+                                </label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="discount" name="discount" step="0.1" min="0" max="100" value="0">
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="round_to">
+                                    <i class="fas fa-ruler"></i> Arredondar Para
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="currency">R$</span>
+                                    <input type="number" id="round_to" name="round_to" step="0.01" min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="calculate-btn">
+                            <i class="fas fa-calculator"></i> Calcular Preços
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <div class="card" id="results-card" style="display: none;">
+                    <h2><i class="fas fa-chart-bar"></i> Resultados</h2>
+                    
+                    <div class="results-grid">
+                        <!-- Preços Principais -->
+                        <div class="result-item highlight">
+                            <div class="result-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Preço Ideal</h3>
+                                <div class="result-value" id="ideal-price">R$ 0,00</div>
+                                <p>Para atingir a margem desejada</p>
+                            </div>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-icon">
+                                <i class="fas fa-balance-scale"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Preço de Empate</h3>
+                                <div class="result-value" id="break-even-price">R$ 0,00</div>
+                                <p>Preço mínimo sem prejuízo</p>
+                            </div>
+                        </div>
+
+                        <!-- Detalhamento -->
+                        <div class="result-item">
+                            <div class="result-icon">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Custos Totais</h3>
+                                <div class="result-value" id="total-costs">R$ 0,00</div>
+                                <p>Produto + frete + outros</p>
+                            </div>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-icon">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Taxas</h3>
+                                <div class="result-value" id="total-fees">R$ 0,00</div>
+                                <p>Taxas da plataforma</p>
+                            </div>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-icon">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Lucro Estimado</h3>
+                                <div class="result-value" id="profit">R$ 0,00</div>
+                                <p>Lucro no preço ideal</p>
+                            </div>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-icon">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            <div class="result-content">
+                                <h3>Margem Real</h3>
+                                <div class="result-value" id="margin-real">0%</div>
+                                <p>Sobre o preço de venda</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resumo Detalhado -->
+                    <div class="detailed-summary" id="detailed-summary">
+                        <h3><i class="fas fa-list"></i> Resumo Detalhado</h3>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <span class="label">Custo do Produto:</span>
+                                <span class="value" id="summary-product-cost">R$ 0,00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Frete:</span>
+                                <span class="value" id="summary-shipping">R$ 0,00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Outros Custos:</span>
+                                <span class="value" id="summary-other">R$ 0,00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Taxa Percentual:</span>
+                                <span class="value" id="summary-percent-fee">0%</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Taxa Fixa:</span>
+                                <span class="value" id="summary-fixed-fee">R$ 0,00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Desconto:</span>
+                                <span class="value" id="summary-discount">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="card" id="loading-card" style="display: none;">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Calculando preços...</p>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div class="card error-card" id="error-card" style="display: none;">
+                    <div class="error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Erro no Cálculo</h3>
+                        <p id="error-message">Ocorreu um erro ao calcular os preços.</p>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- Tab Content: Fórmula de Venda -->
+            <div class="tab-content" id="venda-tab">
+                <!-- Form Section -->
+                <div class="form-section">
+                    <div class="card">
+                        <h2><i class="fas fa-edit"></i> Fórmula de Preço de Venda</h2>
+                        <p class="formula-description">
+                            <strong>Fórmula:</strong> Valor de Venda = Custo Total ÷ (1 - %Margem de Lucro)
+                        </p>
+                        
+                        <form id="venda-formula-form">
+                            <!-- Custos Básicos -->
+                            <div class="form-group">
+                                <h3><i class="fas fa-box"></i> Custos do Produto</h3>
+                                
+                                <div class="input-group">
+                                    <label for="produto_custo">
+                                        <i class="fas fa-tag"></i> Preço do Produto (Custo de Aquisição) *
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <span class="currency">R$</span>
+                                        <input type="number" id="produto_custo" name="produto_custo" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="icms_percent">
+                                        <i class="fas fa-percentage"></i> % ICMS
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="number" id="icms_percent" name="icms_percent" step="0.01" min="0" max="100" value="0">
+                                        <span class="unit">%</span>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="frete_percent">
+                                        <i class="fas fa-shipping-fast"></i> % FRETE
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="number" id="frete_percent" name="frete_percent" step="0.01" min="0" max="100" value="0">
+                                        <span class="unit">%</span>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="embalagem_custo">
+                                        <i class="fas fa-box-open"></i> Custo Fixo de Embalagem
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <span class="currency">R$</span>
+                                        <input type="number" id="embalagem_custo" name="embalagem_custo" step="0.01" min="0" value="0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Margem -->
+                            <div class="form-group">
+                                <h3><i class="fas fa-chart-line"></i> Margem de Lucro</h3>
+                                
+                                <div class="input-group">
+                                    <label for="margem_percent">
+                                        <i class="fas fa-target"></i> % Margem de Lucro Desejada
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="number" id="margem_percent" name="margem_percent" step="0.01" min="0" max="99" value="30">
+                                        <span class="unit">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="calculate-btn">
+                                <i class="fas fa-calculator"></i> Calcular Preço de Venda
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section">
+                    <div class="card" id="venda-results-card" style="display: none;">
+                        <h2><i class="fas fa-chart-bar"></i> Resultados - Fórmula de Venda</h2>
+                        
+                        <div class="results-grid">
+                            <!-- Valor de Venda Principal -->
+                            <div class="result-item highlight">
+                                <div class="result-icon">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div class="result-content">
+                                    <h3>Valor de Venda</h3>
+                                    <div class="result-value" id="venda-valor-venda">R$ 0,00</div>
+                                    <p>Preço final calculado</p>
+                                </div>
+                            </div>
+
+                            <div class="result-item">
+                                <div class="result-icon">
+                                    <i class="fas fa-receipt"></i>
+                                </div>
+                                <div class="result-content">
+                                    <h3>Custo Total</h3>
+                                    <div class="result-value" id="venda-custo-total">R$ 0,00</div>
+                                    <p>Sem margem de lucro</p>
+                                </div>
+                            </div>
+
+                            <div class="result-item">
+                                <div class="result-icon">
+                                    <i class="fas fa-coins"></i>
+                                </div>
+                                <div class="result-content">
+                                    <h3>Lucro Real</h3>
+                                    <div class="result-value" id="venda-lucro-real">R$ 0,00</div>
+                                    <p>Diferença entre venda e custo</p>
+                                </div>
+                            </div>
+
+                            <div class="result-item">
+                                <div class="result-icon">
+                                    <i class="fas fa-chart-pie"></i>
+                                </div>
+                                <div class="result-content">
+                                    <h3>Margem Real</h3>
+                                    <div class="result-value" id="venda-margem-real">0%</div>
+                                    <p>Sobre o valor de venda</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detalhamento dos Custos -->
+                        <div class="detailed-summary" id="venda-detailed-summary">
+                            <h3><i class="fas fa-list"></i> Detalhamento dos Custos</h3>
+                            <div class="summary-grid">
+                                <div class="summary-item">
+                                    <span class="label">Custo Base (Produto):</span>
+                                    <span class="value" id="venda-summary-custo-base">R$ 0,00</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">Custo dos Impostos (ICMS):</span>
+                                    <span class="value" id="venda-summary-impostos">R$ 0,00</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">Custo do Frete:</span>
+                                    <span class="value" id="venda-summary-frete">R$ 0,00</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">Custo de Embalagem:</span>
+                                    <span class="value" id="venda-summary-embalagem">R$ 0,00</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="label">Fator de Venda:</span>
+                                    <span class="value" id="venda-summary-fator">0,0000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div class="card" id="venda-loading-card" style="display: none;">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Calculando preço de venda...</p>
+                        </div>
+                    </div>
+
+                    <!-- Error State -->
+                    <div class="card error-card" id="venda-error-card" style="display: none;">
+                        <div class="error">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Erro no Cálculo</h3>
+                            <p id="venda-error-message">Ocorreu um erro ao calcular o preço de venda.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Calculadora de Preço Ideal - Ferramenta para vendas online</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Dependências para a calculadora de preços
+# Python 3.7+ é necessário
+
+# Para interface web
+Flask==2.3.3
+
+# Para interface CLI (bibliotecas padrão do Python)
+# json, argparse, dataclasses, pathlib, math

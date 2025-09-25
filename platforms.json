@@ -1,0 +1,25 @@
+{
+  "shopee": {
+    "percent_fee": 0.14,
+    "fixed_fee": 0.0
+  },
+  "mercado_livre": {
+    "percent_fee": 0.165,
+    "fixed_fee": 0.0
+  },
+  "amazon_br": {
+    "percent_fee": 0.15,
+    "fixed_fee": 0.0
+  },
+  "magalu": {
+    "percent_fee": 0.16,
+    "fixed_fee": 0.0
+  },
+  "olx": {
+    "percent_fee": 0.10,
+    "fixed_fee": 0.0
+  }
+}
+
+
+
